@@ -28,8 +28,7 @@ export const DepositPage: React.FC = () => {
     toast.success('تم نسخ رقم الحساب');
   }
 
-  const recommended = paymentMethods.filter((m) => m.allow_deposit && m.category === 'recommended');
-  const bankMethods = paymentMethods.filter((m) => m.allow_deposit && m.category === 'bank');
+  const recommended = paymentMethods.filter((m) => m.allow_deposit);
 
   return (
     <div className="min-h-dvh w-full bg-[#eef1f2] pb-[max(2.5rem,env(safe-area-inset-bottom))]" dir="ltr">
@@ -116,11 +115,6 @@ export const DepositPage: React.FC = () => {
 
       {/* Recommended Methods */}
       <MethodGroup title="موصى بها" methods={recommended} onPick={handlePickMethod} />
-
-      <div className="h-3 bg-[#eef1f2]" />
-
-      {/* Bank Methods */}
-      <MethodGroup title="التحويل البنكي" methods={bankMethods} onPick={handlePickMethod} />
 
       {/* Deposit Modal */}
       {selectedMethod && (

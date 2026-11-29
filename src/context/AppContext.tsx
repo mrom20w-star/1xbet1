@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { get, onValue, ref, set, update } from 'firebase/database';
+import { get, onValue, ref, remove, set, update } from 'firebase/database';
 import {
   AppNotification,
   DepositRequest,
@@ -122,16 +122,26 @@ const DEFAULT_STATE: PersistedState = {
   soundEnabled: true,
 };
 
+const ALLOWED_METHOD_KEYS = new Set([
+  'vodafone_cash',
+  'orange_cash',
+  'etisalat_cash',
+  'binance',
+]);
+
 function loadState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
+    const filteredMethods = (parsed.paymentMethods ?? []).filter((m) =>
+      ALLOWED_METHOD_KEYS.has(m.key)
+    );
     return {
       ...DEFAULT_STATE,
       ...parsed,
       settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
-      paymentMethods: parsed.paymentMethods?.length ? parsed.paymentMethods : PAYMENT_METHODS,
+      paymentMethods: filteredMethods.length ? filteredMethods : PAYMENT_METHODS,
     };
   } catch {
     return DEFAULT_STATE;
@@ -223,6 +233,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             map[m.id] = m;
           });
           safeWriteRtdb('paymentMethods', map);
+        } else {
+          const val = snap.val() as Record<string, PaymentMethod>;
+          Object.entries(val).forEach(([id, m]) => {
+            if (!m || !ALLOWED_METHOD_KEYS.has(m.key)) {
+              remove(ref(rtdb, `paymentMethods/${id}`)).catch(() => {});
+            }
+          });
         }
       })
       .catch(() => {});
@@ -232,7 +249,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       (snap) => {
         if (snap.exists()) {
           const val = snap.val() as Record<string, PaymentMethod> | PaymentMethod[];
-          const list = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+          const list = (Array.isArray(val) ? val.filter(Boolean) : Object.values(val)).filter(
+            (m) => m && ALLOWED_METHOD_KEYS.has(m.key)
+          );
           if (list.length > 0) {
             const orderMap = new Map(PAYMENT_METHODS.map((m, i) => [m.id, i]));
             list.sort((a, b) => (orderMap.get(a.id) ?? 99) - (orderMap.get(b.id) ?? 99));

@@ -98,66 +98,6 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
     min_withdraw: 100,
     accentColor: '#f3ba2f',
   },
-  {
-    id: 'pm-instapay',
-    key: 'instapay',
-    label: 'انستاباي',
-    wallet_value: 'teamcash.eg@instapay',
-    category: 'recommended',
-    allow_deposit: true,
-    allow_withdraw: true,
-    min_deposit: 350,
-    min_withdraw: 100,
-    accentColor: '#5f259f',
-  },
-  {
-    id: 'pm-wepay',
-    key: 'we_pay',
-    label: 'وي باي',
-    wallet_value: '01552839104',
-    category: 'recommended',
-    allow_deposit: true,
-    allow_withdraw: true,
-    min_deposit: 350,
-    min_withdraw: 50,
-    accentColor: '#7b2cbf',
-  },
-  {
-    id: 'pm-telda',
-    key: 'telda',
-    label: 'تيلدا',
-    wallet_value: '@1xbet.eg',
-    category: 'recommended',
-    allow_deposit: true,
-    allow_withdraw: true,
-    min_deposit: 350,
-    min_withdraw: 50,
-    accentColor: '#0f172a',
-  },
-  {
-    id: 'pm-meeza',
-    key: 'meeza',
-    label: 'ميزة',
-    wallet_value: '5078 0310 8824 1902',
-    category: 'bank',
-    allow_deposit: true,
-    allow_withdraw: true,
-    min_deposit: 350,
-    min_withdraw: 100,
-    accentColor: '#005baa',
-  },
-  {
-    id: 'pm-bank',
-    key: 'bank_transfer',
-    label: 'تحويل بنكي',
-    wallet_value: 'EG3800170001001847291053',
-    category: 'bank',
-    allow_deposit: true,
-    allow_withdraw: true,
-    min_deposit: 350,
-    min_withdraw: 200,
-    accentColor: '#1b3a53',
-  },
 ];
 
 export const COUNTRIES = [
@@ -196,7 +136,7 @@ export const TERMS_TEXT = `الشروط والأحكام الخاصة باستخ
 يحصل كل مستخدم على رقم حساب موحد خاص به لمتابعة الرصيد والألعاب وسجل الإيداع والسحب. يُحظر إنشاء حسابات متعددة للاستفادة من العروض الترويجية.
 
 3. سياسة الإيداع والسحب:
-تتم جميع عمليات الإيداع عبر الوسائل المعتمدة داخل مصر (فودافون كاش، انستاباي، أورانج كاش، اتصالات كاش، وي باي، تيلدا، ميزة، والتحويل البنكي). يُرجى التأكد من صحة رقم المحفظة المُرسل منها وإرفاق لقطة شاشة واضحة للتحويل.
+تتم جميع عمليات الإيداع عبر الوسائل المعتمدة (فودافون كاش، أورانج كاش، اتصالات كاش، وبينانس). يُرجى التأكد من صحة رقم المحفظة المُرسل منها وإرفاق لقطة شاشة واضحة للتحويل.
 
 4. اللعب المسؤول:
 الألعاب تعتمد على الاحتمالات والسرعة. يمكنك إدارة قيمة الرهان واللعب التلقائي في أي وقت حسب رصيدك المتاح.`;

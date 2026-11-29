@@ -34,16 +34,18 @@ const DEFAULT_SETTINGS = {
   announcement: '',
 };
 
+const ALLOWED_METHOD_KEYS = new Set([
+  'vodafone_cash',
+  'orange_cash',
+  'etisalat_cash',
+  'binance',
+]);
+
 const DEFAULT_METHODS = [
   { id: 'pm-vodafone', key: 'vodafone_cash', label: 'فودافون كاش', wallet_value: '01285728192', category: 'recommended', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 50, accentColor: '#e60000' },
   { id: 'pm-orange', key: 'orange_cash', label: 'أورانج كاش', wallet_value: '01283746519', category: 'recommended', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 50, accentColor: '#ff7900' },
   { id: 'pm-etisalat', key: 'etisalat_cash', label: 'اتصالات كاش', wallet_value: '01159283746', category: 'recommended', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 50, accentColor: '#6db33f' },
   { id: 'pm-binance', key: 'binance', label: 'بينانس', wallet_value: '482910384', category: 'recommended', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 100, accentColor: '#f3ba2f' },
-  { id: 'pm-instapay', key: 'instapay', label: 'انستاباي', wallet_value: 'teamcash.eg@instapay', category: 'recommended', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 100, accentColor: '#5f259f' },
-  { id: 'pm-wepay', key: 'we_pay', label: 'وي باي', wallet_value: '01552839104', category: 'recommended', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 50, accentColor: '#7b2cbf' },
-  { id: 'pm-telda', key: 'telda', label: 'تيلدا', wallet_value: '@1xbet.eg', category: 'recommended', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 50, accentColor: '#0f172a' },
-  { id: 'pm-meeza', key: 'meeza', label: 'ميزة', wallet_value: '5078 0310 8824 1902', category: 'bank', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 100, accentColor: '#005baa' },
-  { id: 'pm-bank', key: 'bank_transfer', label: 'تحويل بنكي', wallet_value: 'EG3800170001001847291053', category: 'bank', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 200, accentColor: '#1b3a53' },
 ];
 
 const app = initializeApp(firebaseConfig);
@@ -166,6 +168,13 @@ async function ensureDefaults() {
         map[m.id] = m;
       });
       await set(ref(db, 'paymentMethods'), map);
+    } else {
+      const existing = mSnap.val();
+      for (const [id, m] of Object.entries(existing)) {
+        if (!m || !ALLOWED_METHOD_KEYS.has(m.key)) {
+          await remove(ref(db, `paymentMethods/${id}`)).catch(() => {});
+        }
+      }
     }
     setConnStatus(true, 'متصل بالسيرفر الفوري');
   } catch (err) {
@@ -206,7 +215,14 @@ onValue(ref(db, 'settings'), (snap) => {
 
 onValue(ref(db, 'paymentMethods'), (snap) => {
   if (snap.exists()) {
-    state.paymentMethods = snap.val();
+    const raw = snap.val();
+    const filtered = {};
+    Object.entries(raw).forEach(([id, m]) => {
+      if (m && ALLOWED_METHOD_KEYS.has(m.key)) {
+        filtered[id] = m;
+      }
+    });
+    state.paymentMethods = filtered;
   }
   renderWallets();
 });

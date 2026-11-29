@@ -30,8 +30,7 @@ export const WithdrawPage: React.FC = () => {
     .reduce((acc, d) => acc + d.amount, 0);
   const canWithdraw = approvedDepositTotal >= minDepositForWithdraw;
 
-  const recommended = paymentMethods.filter((m) => m.allow_withdraw && m.category === 'recommended');
-  const bankMethods = paymentMethods.filter((m) => m.allow_withdraw && m.category === 'bank');
+  const recommended = paymentMethods.filter((m) => m.allow_withdraw);
 
   function handlePickMethod(m: PaymentMethod) {
     if (pendingWithdrawal) {
@@ -130,8 +129,6 @@ export const WithdrawPage: React.FC = () => {
       </div>
 
       <WithdrawGroup title="موصى بها" methods={recommended} onPick={handlePickMethod} />
-      <div className="h-3 bg-[#eef1f2]" />
-      <WithdrawGroup title="التحويل البنكي" methods={bankMethods} onPick={handlePickMethod} />
 
       {selectedMethod && (
         <WithdrawModal

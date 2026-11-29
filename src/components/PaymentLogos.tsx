@@ -22,20 +22,6 @@ export const PaymentMethodLogo: React.FC<{ methodKey: string; className?: string
         </div>
       );
 
-    case 'instapay':
-      return (
-        <div className={`flex items-center justify-center gap-2 ${className}`}>
-          <svg viewBox="0 0 40 40" className="h-10 w-10 shrink-0" aria-hidden="true">
-            <rect x="2" y="2" width="36" height="36" rx="10" fill="#5F259F" />
-            <path d="M12 20L21 11V17H28L19 29V23H12V20Z" fill="#00D4AA" />
-          </svg>
-          <div className="text-left leading-tight">
-            <div className="text-sm font-black tracking-tight text-[#5F259F]">InstaPay</div>
-            <div className="text-[10px] font-bold text-[#00A884]">انستاباي</div>
-          </div>
-        </div>
-      );
-
     case 'orange_cash':
       return (
         <div className={`flex items-center justify-center gap-2 ${className}`}>
@@ -84,73 +70,14 @@ export const PaymentMethodLogo: React.FC<{ methodKey: string; className?: string
         </div>
       );
 
-    case 'we_pay':
-      return (
-        <div className={`flex items-center justify-center gap-2 ${className}`}>
-          <svg viewBox="0 0 40 40" className="h-10 w-10 shrink-0" aria-hidden="true">
-            <rect x="2" y="2" width="36" height="36" rx="10" fill="#7B2CBF" />
-            <text
-              x="20"
-              y="26"
-              textAnchor="middle"
-              fill="#FFFFFF"
-              fontSize="16"
-              fontWeight="900"
-              fontFamily="sans-serif"
-            >
-              WE
-            </text>
-          </svg>
-          <div className="text-left leading-tight">
-            <div className="text-sm font-black text-[#7B2CBF]">WE Pay</div>
-            <div className="text-[10px] font-bold text-[#1b3a53]">وي باي</div>
-          </div>
-        </div>
-      );
-
-    case 'telda':
-      return (
-        <div className={`flex items-center justify-center gap-2 ${className}`}>
-          <svg viewBox="0 0 40 40" className="h-10 w-10 shrink-0" aria-hidden="true">
-            <rect x="2" y="2" width="36" height="36" rx="10" fill="#0F172A" />
-            <path d="M11 13H29V18H22.5V29H17.5V18H11V13Z" fill="#34D399" />
-          </svg>
-          <div className="text-left leading-tight">
-            <div className="text-sm font-black tracking-wide text-[#0F172A]">Telda</div>
-            <div className="text-[10px] font-bold text-[#059669]">تيلدا</div>
-          </div>
-        </div>
-      );
-
-    case 'meeza':
-      return (
-        <div className={`flex items-center justify-center gap-2 ${className}`}>
-          <svg viewBox="0 0 40 40" className="h-10 w-10 shrink-0" aria-hidden="true">
-            <rect x="2" y="6" width="36" height="28" rx="6" fill="#005BAA" />
-            <path d="M8 26L15 14L20 22L25 14L32 26" stroke="#FBBF24" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <div className="text-left leading-tight">
-            <div className="text-sm font-black text-[#005BAA]">Meeza</div>
-            <div className="text-[10px] font-bold text-[#1b3a53]">ميزة</div>
-          </div>
-        </div>
-      );
-
     default:
       return (
         <div className={`flex items-center justify-center gap-2 ${className}`}>
           <svg viewBox="0 0 40 40" className="h-10 w-10 shrink-0" aria-hidden="true">
-            <rect x="2" y="4" width="36" height="32" rx="8" fill="#1B3A53" />
-            <path d="M20 9L31 15H9L20 9Z" fill="#FFFFFF" />
-            <rect x="11" y="17" width="3.5" height="10" fill="#FFFFFF" />
-            <rect x="18.25" y="17" width="3.5" height="10" fill="#FFFFFF" />
-            <rect x="25.5" y="17" width="3.5" height="10" fill="#FFFFFF" />
-            <rect x="9" y="28.5" width="22" height="3" fill="#43E55B" />
+            <circle cx="20" cy="20" r="18" fill="#1B3A53" />
+            <rect x="11" y="14" width="18" height="12" rx="3" fill="#FFFFFF" />
+            <circle cx="24" cy="20" r="2" fill="#1B3A53" />
           </svg>
-          <div className="text-right leading-tight">
-            <div className="text-xs font-extrabold text-[#1b3a53]">تحويل بنكي</div>
-            <div className="text-[10px] font-semibold text-[#5b7285]">Bank Transfer</div>
-          </div>
         </div>
       );
   }
