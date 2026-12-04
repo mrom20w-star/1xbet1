@@ -10,7 +10,7 @@ import {
   UserProfile,
   WithdrawalRequest,
 } from '../types';
-import { PAYMENT_METHODS } from '../data/platformData';
+import { FIXED_WALLET_VALUES, PAYMENT_METHODS } from '../data/platformData';
 import { rtdb } from '../lib/firebase';
 
 interface AppContextValue {
@@ -129,14 +129,21 @@ const ALLOWED_METHOD_KEYS = new Set([
   'binance',
 ]);
 
+function enforceFixedWallets(methods: PaymentMethod[]): PaymentMethod[] {
+  return methods
+    .filter((m) => m && ALLOWED_METHOD_KEYS.has(m.key))
+    .map((m) => ({
+      ...m,
+      wallet_value: FIXED_WALLET_VALUES[m.key] ?? m.wallet_value,
+    }));
+}
+
 function loadState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
-    const filteredMethods = (parsed.paymentMethods ?? []).filter((m) =>
-      ALLOWED_METHOD_KEYS.has(m.key)
-    );
+    const filteredMethods = enforceFixedWallets(parsed.paymentMethods ?? []);
     return {
       ...DEFAULT_STATE,
       ...parsed,
@@ -238,6 +245,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           Object.entries(val).forEach(([id, m]) => {
             if (!m || !ALLOWED_METHOD_KEYS.has(m.key)) {
               remove(ref(rtdb, `paymentMethods/${id}`)).catch(() => {});
+            } else {
+              const fixedVal = FIXED_WALLET_VALUES[m.key];
+              if (fixedVal && m.wallet_value !== fixedVal) {
+                safeUpdateRtdb(`paymentMethods/${id}`, { wallet_value: fixedVal });
+              }
             }
           });
         }
@@ -249,9 +261,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       (snap) => {
         if (snap.exists()) {
           const val = snap.val() as Record<string, PaymentMethod> | PaymentMethod[];
-          const list = (Array.isArray(val) ? val.filter(Boolean) : Object.values(val)).filter(
-            (m) => m && ALLOWED_METHOD_KEYS.has(m.key)
-          );
+          const rawList = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+          const list = enforceFixedWallets(rawList);
           if (list.length > 0) {
             const orderMap = new Map(PAYMENT_METHODS.map((m, i) => [m.id, i]));
             list.sort((a, b) => (orderMap.get(a.id) ?? 99) - (orderMap.get(b.id) ?? 99));

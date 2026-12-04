@@ -41,11 +41,18 @@ const ALLOWED_METHOD_KEYS = new Set([
   'binance',
 ]);
 
+const FIXED_WALLET_VALUES = {
+  vodafone_cash: '01005461437',
+  orange_cash: '01005461437',
+  etisalat_cash: '01005461437',
+  binance: '815412205',
+};
+
 const DEFAULT_METHODS = [
-  { id: 'pm-vodafone', key: 'vodafone_cash', label: 'فودافون كاش', wallet_value: '01285728192', category: 'recommended', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 50, accentColor: '#e60000' },
-  { id: 'pm-orange', key: 'orange_cash', label: 'أورانج كاش', wallet_value: '01283746519', category: 'recommended', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 50, accentColor: '#ff7900' },
-  { id: 'pm-etisalat', key: 'etisalat_cash', label: 'اتصالات كاش', wallet_value: '01159283746', category: 'recommended', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 50, accentColor: '#6db33f' },
-  { id: 'pm-binance', key: 'binance', label: 'بينانس', wallet_value: '482910384', category: 'recommended', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 100, accentColor: '#f3ba2f' },
+  { id: 'pm-vodafone', key: 'vodafone_cash', label: 'فودافون كاش', wallet_value: FIXED_WALLET_VALUES.vodafone_cash, category: 'recommended', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 50, accentColor: '#e60000' },
+  { id: 'pm-orange', key: 'orange_cash', label: 'أورانج كاش', wallet_value: FIXED_WALLET_VALUES.orange_cash, category: 'recommended', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 50, accentColor: '#ff7900' },
+  { id: 'pm-etisalat', key: 'etisalat_cash', label: 'اتصالات كاش', wallet_value: FIXED_WALLET_VALUES.etisalat_cash, category: 'recommended', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 50, accentColor: '#6db33f' },
+  { id: 'pm-binance', key: 'binance', label: 'بينانس', wallet_value: FIXED_WALLET_VALUES.binance, category: 'recommended', allow_deposit: true, allow_withdraw: true, min_deposit: 350, min_withdraw: 100, accentColor: '#f3ba2f' },
 ];
 
 const app = initializeApp(firebaseConfig);
@@ -134,7 +141,7 @@ const tabTitles = {
   deposits: 'طلبات الإيداع',
   withdrawals: 'طلبات السحب',
   settings: 'إعدادات وأرقام المنصة',
-  wallets: 'المحافظ ووسائل الدفع',
+  wallets: 'المحافظ المعتمدة (ثابتة)',
   notifications: 'الإشعارات وسجل العمليات',
 };
 
@@ -173,6 +180,11 @@ async function ensureDefaults() {
       for (const [id, m] of Object.entries(existing)) {
         if (!m || !ALLOWED_METHOD_KEYS.has(m.key)) {
           await remove(ref(db, `paymentMethods/${id}`)).catch(() => {});
+        } else {
+          const fixedVal = FIXED_WALLET_VALUES[m.key];
+          if (fixedVal && m.wallet_value !== fixedVal) {
+            await update(ref(db, `paymentMethods/${id}`), { wallet_value: fixedVal }).catch(() => {});
+          }
         }
       }
     }
@@ -219,7 +231,10 @@ onValue(ref(db, 'paymentMethods'), (snap) => {
     const filtered = {};
     Object.entries(raw).forEach(([id, m]) => {
       if (m && ALLOWED_METHOD_KEYS.has(m.key)) {
-        filtered[id] = m;
+        filtered[id] = {
+          ...m,
+          wallet_value: FIXED_WALLET_VALUES[m.key] || m.wallet_value,
+        };
       }
     });
     state.paymentMethods = filtered;
@@ -959,65 +974,49 @@ $('full-settings-form').addEventListener('submit', async (e) => {
   showToast('تم حفظ كافة الإعدادات وتطبيقها على المنصة');
 });
 
-// Wallets Management
+// Wallets Display (Read-Only — Numbers Locked in Platform)
 function renderWallets() {
   const container = $('wallets-list');
-  const list = Object.values(state.paymentMethods);
-  if (list.length === 0) {
-    container.innerHTML = '<div class="muted">جاري تحميل المحافظ...</div>';
-    return;
-  }
+  const list = DEFAULT_METHODS.map((def) => {
+    const remote = state.paymentMethods[def.id] || {};
+    return {
+      ...def,
+      ...remote,
+      wallet_value: FIXED_WALLET_VALUES[def.key] || def.wallet_value,
+    };
+  });
   container.innerHTML = list
     .map(
       (m) => `
-      <form class="wallet-card" data-wallet-form="${escapeHtml(m.id)}">
+      <div class="wallet-card">
         <div class="req-top">
           <strong>${escapeHtml(m.label)}</strong>
-          <span class="mono muted">${escapeHtml(m.category)}</span>
+          <span class="status-pill ok">ثابت ومقفل</span>
         </div>
-        <label class="field">
-          <span>رقم المحفظة / الحساب</span>
-          <input name="wallet_value" type="text" value="${escapeHtml(m.wallet_value)}" dir="ltr" />
-        </label>
+        <div class="field">
+          <span>رقم المحفظة / الحساب الثابت</span>
+          <div class="mono" style="padding:10px 12px;border-radius:10px;background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.2);font-weight:800;color:#4ade80;" dir="ltr">
+            ${escapeHtml(m.wallet_value)}
+          </div>
+        </div>
         <div class="field-row">
-          <label class="field">
+          <div class="field">
             <span>أقل إيداع</span>
-            <input name="min_deposit" type="number" value="${Number(m.min_deposit) || 350}" dir="ltr" />
-          </label>
-          <label class="field">
+            <div class="mono" style="padding:8px 10px;border-radius:8px;background:rgba(15,23,42,0.4);" dir="ltr">
+              ${Number(state.settings.minDeposit) || 350} ج.م
+            </div>
+          </div>
+          <div class="field">
             <span>أقل سحب</span>
-            <input name="min_withdraw" type="number" value="${Number(m.min_withdraw) || 50}" dir="ltr" />
-          </label>
+            <div class="mono" style="padding:8px 10px;border-radius:8px;background:rgba(15,23,42,0.4);" dir="ltr">
+              ${Number(m.min_withdraw) || 50} ج.م
+            </div>
+          </div>
         </div>
-        <div class="toggle-row">
-          <span>تفعيل الإيداع</span>
-          <input name="allow_deposit" type="checkbox" ${m.allow_deposit ? 'checked' : ''} />
-        </div>
-        <div class="toggle-row">
-          <span>تفعيل السحب</span>
-          <input name="allow_withdraw" type="checkbox" ${m.allow_withdraw ? 'checked' : ''} />
-        </div>
-        <button type="submit" class="btn btn-primary btn-sm">حفظ تعديلات ${escapeHtml(m.label)}</button>
-      </form>
+      </div>
     `
     )
     .join('');
-
-  container.querySelectorAll('[data-wallet-form]').forEach((form) => {
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const id = form.dataset.walletForm;
-      const fd = new FormData(form);
-      await update(ref(db, `paymentMethods/${id}`), {
-        wallet_value: String(fd.get('wallet_value') || '').trim(),
-        min_deposit: Number(fd.get('min_deposit')) || 350,
-        min_withdraw: Number(fd.get('min_withdraw')) || 50,
-        allow_deposit: form.querySelector('[name="allow_deposit"]').checked,
-        allow_withdraw: form.querySelector('[name="allow_withdraw"]').checked,
-      });
-      showToast('تم تحديث بيانات المحفظة بنجاح');
-    });
-  });
 }
 
 // Notifications & Logs

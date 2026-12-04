@@ -49,12 +49,19 @@ export const GAMES_CATALOG: GameItem[] = [
 
 export const GAME_CATEGORIES = ['الكل', 'لك', 'الأفضل', 'اليانصيب'] as const;
 
+export const FIXED_WALLET_VALUES: Record<string, string> = {
+  vodafone_cash: '01005461437',
+  orange_cash: '01005461437',
+  etisalat_cash: '01005461437',
+  binance: '815412205',
+};
+
 export const PAYMENT_METHODS: PaymentMethod[] = [
   {
     id: 'pm-vodafone',
     key: 'vodafone_cash',
     label: 'فودافون كاش',
-    wallet_value: '01285728192',
+    wallet_value: FIXED_WALLET_VALUES.vodafone_cash,
     category: 'recommended',
     allow_deposit: true,
     allow_withdraw: true,
@@ -66,7 +73,7 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
     id: 'pm-orange',
     key: 'orange_cash',
     label: 'أورانج كاش',
-    wallet_value: '01283746519',
+    wallet_value: FIXED_WALLET_VALUES.orange_cash,
     category: 'recommended',
     allow_deposit: true,
     allow_withdraw: true,
@@ -78,7 +85,7 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
     id: 'pm-etisalat',
     key: 'etisalat_cash',
     label: 'اتصالات كاش',
-    wallet_value: '01159283746',
+    wallet_value: FIXED_WALLET_VALUES.etisalat_cash,
     category: 'recommended',
     allow_deposit: true,
     allow_withdraw: true,
@@ -90,7 +97,7 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
     id: 'pm-binance',
     key: 'binance',
     label: 'بينانس',
-    wallet_value: '482910384',
+    wallet_value: FIXED_WALLET_VALUES.binance,
     category: 'recommended',
     allow_deposit: true,
     allow_withdraw: true,
